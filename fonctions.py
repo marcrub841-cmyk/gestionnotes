@@ -1,3 +1,19 @@
+import json
+
+
+def charger_donnees(chemin_fichier):
+    try:
+        with open(chemin_fichier, "r", encoding="utf-8") as fichier:
+            return json.load(fichier)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+
+
+def sauvegarder_donnees(chemin_fichier, matieres):
+    with open(chemin_fichier, "w", encoding="utf-8") as fichier:
+        json.dump(matieres, fichier, ensure_ascii=False, indent=4)
+
+
 def ajouter_note(matieres, nom_matiere, valeur, coefficient):
     cle = nom_matiere.strip()
     if not cle:
@@ -30,3 +46,37 @@ def calculer_moyenne_generale(matieres):
     if not moyennes:
         return None
     return sum(moyennes) / len(moyennes)
+
+
+def calculer_statistiques(notes):
+    if not notes:
+        return None
+    valeurs = [item["note"] for item in notes]
+    moyenne = calculer_moyenne(notes)
+    if moyenne is None:
+        return None
+    if moyenne >= 16:
+        mention = "Très Bien"
+    elif moyenne >= 14:
+        mention = "Bien"
+    elif moyenne >= 12:
+        mention = "Assez Bien"
+    elif moyenne >= 10:
+        mention = "Passable"
+    else:
+        mention = "Insuffisant"
+    return {
+        "min": min(valeurs),
+        "max": max(valeurs),
+        "moyenne": moyenne,
+        "mention": mention,
+        "nombre_notes": len(valeurs),
+    }
+
+
+def supprimer_matiere(matieres, nom_matiere):
+    cle = nom_matiere.strip()
+    if cle in matieres:
+        del matieres[cle]
+        return True
+    return False
